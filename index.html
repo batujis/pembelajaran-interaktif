@@ -1,0 +1,586 @@
+<!doctype html>
+<html lang="id">
+ <head><script src="/_sdk/telemetry_sdk.js"></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pembelajaran Interaktif NKRI</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lucide@0.263.0/dist/umd/lucide.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&amp;family=Fraunces:opsz,wght@9..144,700&amp;display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --red:#ff3333;
+      --red-deep:#d91e1e;
+      --cream:#fff8f2;
+      --cream-2:#fff2e8;
+      --gold:#ffa500;
+      --green:#00cc66;
+      --blue:#0066ff;
+      --ink:#1a1a1a;
+      --muted:#666666;
+    }
+    *{box-sizing:border-box}
+    body{font-family:'DM Sans',sans-serif;color:var(--ink);margin:0}
+    .font-display{font-family:'Fraunces',serif}
+    .hero-pattern{
+      background-image:
+        radial-gradient(circle at 20% 20%, rgba(255,255,255,.15) 0 2px, transparent 2px),
+        radial-gradient(circle at 80% 10%, rgba(255,255,255,.12) 0 2px, transparent 2px);
+      background-size:28px 28px,34px 34px;
+    }
+    .soft-shadow{box-shadow:0 18px 45px rgba(121,66,34,.12)}
+    .view{display:none}
+    .view.active{display:block;animation:fadeIn .35s ease both}
+    .nav-btn.active{background:#ffffff;color:#8f1d1d!important;font-weight:700}
+    .choice-btn.selected{border-color:#2f8f6b;background:#e7f7ef;color:#1f6f51}
+    .choice-btn.wrong{border-color:#e55d5d;background:#fff0f0;color:#a23131}
+    .match-selected{outline:3px solid #d5a66f;transform:translateY(-2px)}
+    .match-correct{background:#e7f7ef!important;border-color:#2f8f6b!important;color:#1f6f51!important}
+    .materi-page{display:none}
+    .materi-page.active{display:block;animation:fadeIn .3s ease both}
+    .materi-tab.active{background:#c92a2a;color:#fff!important;border-color:#c92a2a}
+    @keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+    @keyframes slideInUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+    @keyframes slideInRight{from{opacity:0;transform:translateX(30px)}to{opacity:1;transform:translateX(0)}}
+    @keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+    @keyframes blink{0%,100%{opacity:1}50%{opacity:0.3}}
+  </style>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+  <script src="/_sdk/resizing_sdk.js" type="text/javascript"></script>
+  <script src="/_sdk/editing_sdk.js"></script>
+ </head>
+ <body data-template-id="__page-root" class="w-full min-h-screen">
+  <div class="w-full min-h-screen">
+   <header data-template-id="topbar" class="canva-header hero-pattern relative overflow-hidden">
+    <div class="absolute inset-0 bg-gradient-to-br from-[#7c2d12]/95 via-[#c65911]/92 to-[#ea580c]/90"></div>
+    <div class="relative max-w-7xl mx-auto px-5 md:px-8 py-5">
+     <nav class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4" aria-label="Navigasi utama">
+      <div data-template-id="brand-badge" class="canva-tag inline-flex w-fit items-center gap-2 px-4 py-2 rounded-full border border-white/30 backdrop-blur text-white font-semibold">
+       <i data-lucide="book-open" class="w-4 h-4"></i> <span data-template-id="brand-badge-text" class="canva-text">Belajar NKRI</span>
+      </div>
+      <div class="flex flex-wrap gap-2" role="tablist" aria-label="Navigasi pembelajaran">
+       <button type="button" data-view="home" data-template-id="nav-home" class="canva-button nav-btn active px-4 py-2 rounded-full text-white hover:bg-white/15 transition focus:outline-none focus:ring-2 focus:ring-white">Beranda</button> <button type="button" data-view="materi" data-template-id="nav-materi" class="canva-button nav-btn px-4 py-2 rounded-full text-white hover:bg-white/15 transition focus:outline-none focus:ring-2 focus:ring-white">Materi</button> <button type="button" data-view="kuis" data-template-id="nav-kuis" class="canva-button nav-btn px-4 py-2 rounded-full text-white hover:bg-white/15 transition focus:outline-none focus:ring-2 focus:ring-white">Kuis</button> <button type="button" data-view="bool" data-template-id="nav-bool" class="canva-button nav-btn px-4 py-2 rounded-full text-white hover:bg-white/15 transition focus:outline-none focus:ring-2 focus:ring-white">Benar / Salah</button> <button type="button" data-view="match" data-template-id="nav-match" class="canva-button nav-btn px-4 py-2 rounded-full text-white hover:bg-white/15 transition focus:outline-none focus:ring-2 focus:ring-white">Cocokkan</button>
+      </div>
+     </nav>
+    </div>
+   </header>
+   <main class="w-full">
+    <section id="home" class="view active">
+     <div data-template-id="hero-section" class="canva-section hero-pattern relative overflow-hidden">
+      <div class="absolute inset-0 bg-gradient-to-br from-[#7c2d12]/95 via-[#ea580c]/85 to-[#fb923c]/88"></div>
+      <div class="absolute top-0 right-0 w-96 h-96 bg-[#06b6d4]/15 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2"></div>
+      <div class="absolute bottom-0 left-0 w-80 h-80 bg-[#8b5cf6]/12 rounded-full blur-3xl translate-y-1/2 -translate-x-1/4"></div>
+      <div class="relative max-w-7xl mx-auto px-5 md:px-8 py-12 md:py-16">
+       <div class="grid lg:grid-cols-2 gap-12 items-center">
+        <div class="text-white space-y-6">
+         <div data-template-id="eyebrow" class="canva-tag inline-flex items-center gap-2 rounded-full px-4 py-2.5 font-bold mb-2" style="background:#0891b2;color:#ffffff;animation:blink 1.5s ease-in-out infinite;">
+          <i data-lucide="sparkles" class="w-4 h-4"></i> <span data-template-id="eyebrow-text" class="canva-text">Belajar Seru, Jadi Lebih Peduli</span>
+         </div>
+         <h1 data-template-id="hero-title" class="canva-text font-display leading-tight max-w-3xl text-5xl md:text-6xl lg:text-7xl" style="letter-spacing:-0.02em">Menjaga Keutuhan NKRI Dimulai dari Kita</h1>
+         <p data-template-id="hero-subtitle" class="canva-text max-w-2xl leading-relaxed text-lg">Pelajari bagaimana sikap toleransi, gotong royong, dan cinta tanah air membantu menjaga Indonesia tetap utuh, kuat, dan harmonis.</p>
+         <div data-template-id="author-card" class="canva-card rounded-2xl p-5 backdrop-blur-sm max-w-2xl border border-white/25 bg-white/8" style="animation:slideInUp 0.8s ease 0.3s both">
+          <p data-template-id="author-label" class="canva-text uppercase tracking-[0.15em] text-xs font-bold opacity-90">Materi Interaktif</p>
+          <p data-template-id="author-names" class="canva-text mt-2.5 font-semibold leading-relaxed text-sm">Disusun oleh: Eka Wulandari, Muhammad Muqsit Susetyo, Renzy Alfista Nabilah Dynazti</p>
+         </div>
+         <div class="flex flex-wrap gap-4 pt-2">
+          <button type="button" data-go="materi" data-template-id="hero-primary" class="canva-button inline-flex items-center gap-2 px-7 py-4 rounded-xl font-bold shadow-2xl hover:shadow-3xl hover:-translate-y-1 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-[#d5a66f] transform hover:scale-105">Mulai Belajar<i data-lucide="arrow-right" class="w-5 h-5"></i></button> <button type="button" data-go="kuis" data-template-id="hero-secondary" class="canva-button inline-flex items-center gap-2 px-7 py-4 rounded-xl font-bold border-2 border-white/40 hover:bg-white/20 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-white backdrop-blur-sm hover:scale-105">Coba Kuis<i data-lucide="gamepad-2" class="w-5 h-5"></i></button>
+         </div>
+        </div>
+        <div class="relative lg:flex lg:justify-center">
+         <div class="absolute -inset-6 rounded-[2.5rem] bg-gradient-to-br from-[#ffa500]/20 to-[#0066ff]/10 blur-2xl rotate-6 animate-pulse" style="animation-duration:4s"></div>
+         <div class="relative rounded-[2.5rem] overflow-hidden border-8 border-white/95 shadow-2xl transform hover:scale-105 transition-transform duration-300" style="animation:slideInRight 0.8s ease 0.4s both"><img data-template-id="hero-image" alt="Crowd celebrating with Indonesian flags outdoors in Jakarta." loading="lazy" class="canva-image w-full h-[320px] md:h-[480px] object-cover" style="display:block;background:#e8e8e8;">
+         </div>
+         <div data-template-id="hero-sticker" class="canva-tag absolute -bottom-6 -left-4 md:left-8 px-5 py-4 rounded-2xl font-bold shadow-2xl rotate-[-8deg] text-lg transform hover:rotate-0 transition-transform" style="background:#0891b2;color:#ffffff;animation:bounce 2s infinite 0.5s, blink 1.5s ease-in-out infinite; display: block;"><span style="display: block;">Indonesia Hebat!</span>
+         </div>
+        </div>
+       </div>
+      </div>
+     </div>
+     <div data-template-id="mission-section" class="canva-section py-16 relative">
+      <div class="absolute inset-0 bg-gradient-to-r from-[#0ea5e9]/8 via-[#8b5cf6]/6 to-[#ec4899]/5 pointer-events-none"></div>
+      <div class="max-w-7xl mx-auto px-5 md:px-8 relative">
+       <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-6 mb-12">
+        <div>
+         <p data-template-id="section-label-mission" class="canva-text font-bold uppercase tracking-[0.2em] text-xs">Saatnya Bermain</p>
+         <h2 data-template-id="section-title-mission" class="canva-text font-display mt-3 text-4xl md:text-5xl">Misi Belajarmu Hari Ini</h2>
+        </div>
+        <p data-template-id="section-desc-mission" class="canva-text max-w-2xl text-base">Pilih tantangan favoritmu dan buktikan bahwa kamu paham cara menjaga keutuhan NKRI.</p>
+       </div>
+       <div class="grid md:grid-cols-3 gap-6 lg:gap-8">
+        <button type="button" data-go="kuis" data-template-id="mission-card-1" class="canva-card text-left rounded-2xl p-7 border-2 border-[#fed7aa] bg-gradient-to-br from-[#fef3c7] to-[#fde68a] hover:-translate-y-2 transition-all duration-300 soft-shadow focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[#d97706] group transform hover:shadow-2xl">
+         <div class="flex items-start justify-between gap-4 mb-4">
+          <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-[#fbbf24] to-[#f59e0b] text-[#b45309] flex items-center justify-center flex-shrink-0 group-hover:scale-110 transition-transform"><i data-lucide="badge-help" class="w-8 h-8"></i>
+          </div><span data-template-id="mission-number-1" class="canva-tag font-bold text-xl pt-2">01</span>
+         </div><h3 data-template-id="mission-title-1" class="canva-text font-bold text-xl mb-3">Kuis Cerdas</h3><p data-template-id="mission-body-1" class="canva-text text-sm leading-relaxed">Jawab 20 soal pilihan ganda dan ukur pemahamanmu tentang persatuan.</p></button> <button type="button" data-go="bool" data-template-id="mission-card-2" class="canva-card text-left rounded-2xl p-7 border-2 border-[#a7f3d0] bg-gradient-to-br from-[#d1fae5] to-[#a7f3d0] hover:-translate-y-2 transition-all duration-300 soft-shadow focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[#059669] group transform hover:shadow-2xl">
+         <div class="flex items-start justify-between gap-4 mb-4">
+          <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-[#6ee7b7] to-[#34d399] text-[#047857] flex items-center justify-center flex-shrink-0 group-hover:scale-110 transition-transform"><i data-lucide="check-check" class="w-8 h-8"></i>
+          </div><span data-template-id="mission-number-2" class="canva-tag font-bold text-xl pt-2">02</span>
+         </div><h3 data-template-id="mission-title-2" class="canva-text font-bold text-xl mb-3">Benar atau Salah</h3><p data-template-id="mission-body-2" class="canva-text text-sm leading-relaxed">Uji instingmu lewat pernyataan singkat tentang sikap menjaga NKRI.</p></button> <button type="button" data-go="match" data-template-id="mission-card-3" class="canva-card text-left rounded-2xl p-7 border-2 border-[#a5f3fc] bg-gradient-to-br from-[#cffafe] to-[#a5f3fc] hover:-translate-y-2 transition-all duration-300 soft-shadow focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[#0891b2] group transform hover:shadow-2xl">
+         <div class="flex items-start justify-between gap-4 mb-4">
+          <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-[#67e8f9] to-[#22d3ee] text-[#0e7490] flex items-center justify-center flex-shrink-0 group-hover:scale-110 transition-transform"><i data-lucide="puzzle" class="w-8 h-8"></i>
+          </div><span data-template-id="mission-number-3" class="canva-tag font-bold text-xl pt-2">03</span>
+         </div><h3 data-template-id="mission-title-3" class="canva-text font-bold text-xl mb-3">Cocokkan Konsep</h3><p data-template-id="mission-body-3" class="canva-text text-sm leading-relaxed">Pasangkan nilai penting dengan maknanya secara tepat dan cepat.</p></button>
+       </div>
+      </div>
+     </div>
+    </section>
+    <section id="materi" class="view">
+     <div class="max-w-7xl mx-auto px-5 md:px-8 py-14">
+      <div class="text-center max-w-3xl mx-auto">
+       <p data-template-id="section-label-materi" class="canva-text font-bold uppercase tracking-[0.2em] text-xs">Baca dan Pahami</p>
+       <h2 data-template-id="section-title-materi" class="canva-text font-display mt-3">Materi Inti Keutuhan NKRI</h2>
+       <p data-template-id="section-desc-materi" class="canva-text mt-4 leading-relaxed">Pelajari empat hal penting yang membantu kita memahami arti persatuan dalam kehidupan sehari-hari.</p>
+      </div>
+      <div class="flex flex-wrap justify-center gap-3 mt-8">
+       <button type="button" data-materi="1" data-template-id="materi-tab-1" class="canva-button materi-tab active px-4 py-2 rounded-full border bg-white font-bold transition focus:outline-none focus:ring-2 focus:ring-[#c92a2a]">Makna NKRI</button> <button type="button" data-materi="2" data-template-id="materi-tab-2" class="canva-button materi-tab px-4 py-2 rounded-full border bg-white font-bold transition focus:outline-none focus:ring-2 focus:ring-[#c92a2a]">Ancaman</button> <button type="button" data-materi="3" data-template-id="materi-tab-3" class="canva-button materi-tab px-4 py-2 rounded-full border bg-white font-bold transition focus:outline-none focus:ring-2 focus:ring-[#c92a2a]">Sikap Positif</button> <button type="button" data-materi="4" data-template-id="materi-tab-4" class="canva-button materi-tab px-4 py-2 rounded-full border bg-white font-bold transition focus:outline-none focus:ring-2 focus:ring-[#c92a2a]">Peran Pelajar</button>
+      </div>
+      <div class="mt-10">
+       <article id="materi-page-1" data-template-id="materi-page-1" class="canva-card materi-page active rounded-[2rem] overflow-hidden border soft-shadow">
+        <div class="grid lg:grid-cols-2">
+         <div class="p-6 md:p-9">
+          <p data-template-id="materi-kicker-1" class="canva-text font-bold uppercase tracking-[0.18em] text-xs">Materi 01</p>
+          <h3 data-template-id="materi-title-1" class="canva-text font-display mt-3">Apa Itu Keutuhan NKRI?</h3>
+          <p data-template-id="materi-intro-1" class="canva-text mt-5 leading-relaxed">Keutuhan NKRI berarti seluruh wilayah, rakyat, dan pemerintahan Indonesia tetap bersatu dalam satu negara meskipun memiliki banyak perbedaan suku, agama, bahasa, dan budaya.</p>
+          <div class="mt-6 rounded-2xl bg-[#fff4e8] border border-[#f1d6b5] p-5">
+           <h4 data-template-id="materi-highlight-title-1" class="canva-text font-bold">Intinya</h4>
+           <p data-template-id="materi-highlight-body-1" class="canva-text mt-2 leading-relaxed">Indonesia kuat bukan karena semuanya sama, tetapi karena perbedaan itu disatukan oleh semangat kebangsaan.</p>
+          </div>
+          <h4 data-template-id="materi-subtitle-1" class="canva-text mt-6 font-bold">Mengapa ini penting?</h4>
+          <ul class="mt-3 space-y-3">
+           <li class="flex gap-3"><i data-lucide="check-circle-2" class="w-5 h-5 text-[#2f8f6b] mt-0.5"></i><span data-template-id="materi-point-1a" class="canva-text">Menjaga persatuan di tengah keberagaman.</span></li>
+           <li class="flex gap-3"><i data-lucide="check-circle-2" class="w-5 h-5 text-[#2f8f6b] mt-0.5"></i><span data-template-id="materi-point-1b" class="canva-text">Mencegah perpecahan antar kelompok.</span></li>
+           <li class="flex gap-3"><i data-lucide="check-circle-2" class="w-5 h-5 text-[#2f8f6b] mt-0.5"></i><span data-template-id="materi-point-1c" class="canva-text">Membuat bangsa lebih kuat menghadapi tantangan.</span></li>
+          </ul>
+          <div class="mt-6 rounded-2xl bg-[#fff0ee] border border-[#f3c6bf] p-5">
+           <h4 data-template-id="materi-reflection-title-1" class="canva-text font-bold">Renungkan</h4>
+           <p data-template-id="materi-reflection-body-1" class="canva-text mt-2 leading-relaxed">Kalau di kelas saja kita bisa rukun meski berbeda, berarti kita juga bisa ikut menjaga persatuan Indonesia.</p>
+          </div>
+          <div class="flex justify-end mt-7">
+           <button type="button" data-next-materi="2" data-template-id="materi-next-1" class="canva-button inline-flex items-center gap-2 px-5 py-3 rounded-xl font-bold transition focus:outline-none focus:ring-2 focus:ring-[#c92a2a]" style="background:#ff3333;color:#ffffff;">Lanjut<i data-lucide="arrow-right" class="w-4 h-4"></i></button>
+          </div>
+         </div>
+         <div class="min-h-[320px]"><img data-template-id="materi-image-1" loading="lazy" class="canva-image w-full h-full object-cover" style="display:block;background:#e8e8e8;">
+         </div>
+        </div>
+       </article>
+       <article id="materi-page-2" data-template-id="materi-page-2" class="canva-card materi-page rounded-[2rem] overflow-hidden border soft-shadow">
+        <div class="grid lg:grid-cols-2">
+         <div class="min-h-[320px] order-2 lg:order-1"><img data-template-id="materi-image-2" loading="lazy" class="canva-image w-full h-full object-cover" style="display:block;background:#e8e8e8;">
+         </div>
+         <div class="p-6 md:p-9 order-1 lg:order-2">
+          <p data-template-id="materi-kicker-2" class="canva-text font-bold uppercase tracking-[0.18em] text-xs">Materi 02</p>
+          <h3 data-template-id="materi-title-2" class="canva-text font-display mt-3">Apa yang Bisa Mengancam Persatuan?</h3>
+          <p data-template-id="materi-intro-2" class="canva-text mt-5 leading-relaxed">Keutuhan NKRI dapat terganggu oleh sikap dan tindakan yang memecah belah masyarakat, baik di dunia nyata maupun di ruang digital.</p>
+          <div class="mt-6 rounded-2xl bg-[#fff3f1] border border-[#efc6c1] p-5">
+           <h4 data-template-id="materi-highlight-title-2" class="canva-text font-bold">Waspadai</h4>
+           <p data-template-id="materi-highlight-body-2" class="canva-text mt-2 leading-relaxed">Perpecahan sering berawal dari hal kecil yang dibiarkan terus-menerus, seperti prasangka, ejekan, atau berita palsu.</p>
+          </div>
+          <h4 data-template-id="materi-subtitle-2" class="canva-text mt-6 font-bold">Contoh ancaman</h4>
+          <ul class="mt-3 space-y-3">
+           <li class="flex gap-3"><i data-lucide="triangle-alert" class="w-5 h-5 text-[#c92a2a] mt-0.5"></i><span data-template-id="materi-point-2a" class="canva-text">Hoaks dan ujaran kebencian.</span></li>
+           <li class="flex gap-3"><i data-lucide="triangle-alert" class="w-5 h-5 text-[#c92a2a] mt-0.5"></i><span data-template-id="materi-point-2b" class="canva-text">Diskriminasi terhadap kelompok lain.</span></li>
+           <li class="flex gap-3"><i data-lucide="triangle-alert" class="w-5 h-5 text-[#c92a2a] mt-0.5"></i><span data-template-id="materi-point-2c" class="canva-text">Fanatisme sempit dan egoisme kelompok.</span></li>
+          </ul>
+          <div class="mt-6 rounded-2xl bg-[#fff7ec] border border-[#f0d8bb] p-5">
+           <h4 data-template-id="materi-reflection-title-2" class="canva-text font-bold">Ingat</h4>
+           <p data-template-id="materi-reflection-body-2" class="canva-text mt-2 leading-relaxed">Sebelum membagikan sesuatu, tanyakan dulu: apakah ini benar, bermanfaat, dan tidak menyakiti orang lain?</p>
+          </div>
+          <div class="flex justify-between gap-3 mt-7">
+           <button type="button" data-prev-materi="1" data-template-id="materi-prev-2" class="canva-button inline-flex items-center gap-2 px-5 py-3 rounded-xl font-bold transition focus:outline-none focus:ring-2 focus:ring-[#d5a66f]" style="background:#fff4e8;color:#8b5e34;"><i data-lucide="arrow-left" class="w-4 h-4"></i>Kembali</button> <button type="button" data-next-materi="3" data-template-id="materi-next-2" class="canva-button inline-flex items-center gap-2 px-5 py-3 rounded-xl font-bold transition focus:outline-none focus:ring-2 focus:ring-[#c92a2a]" style="background:#ff3333;color:#ffffff;">Lanjut<i data-lucide="arrow-right" class="w-4 h-4"></i></button>
+          </div>
+         </div>
+        </div>
+       </article>
+       <article id="materi-page-3" data-template-id="materi-page-3" class="canva-card materi-page rounded-[2rem] overflow-hidden border soft-shadow">
+        <div class="grid lg:grid-cols-2">
+         <div class="p-6 md:p-9">
+          <p data-template-id="materi-kicker-3" class="canva-text font-bold uppercase tracking-[0.18em] text-xs">Materi 03</p>
+          <h3 data-template-id="materi-title-3" class="canva-text font-display mt-3">Sikap yang Menguatkan Indonesia</h3>
+          <p data-template-id="materi-intro-3" class="canva-text mt-5 leading-relaxed">Menjaga persatuan tidak selalu membutuhkan tindakan besar. Kebiasaan baik dalam kehidupan sehari-hari justru sangat berpengaruh.</p>
+          <div class="mt-6 rounded-2xl bg-[#eef8f2] border border-[#cbe7d5] p-5">
+           <h4 data-template-id="materi-highlight-title-3" class="canva-text font-bold">Kekuatan kecil yang besar</h4>
+           <p data-template-id="materi-highlight-body-3" class="canva-text mt-2 leading-relaxed">Saat kita menghormati, membantu, dan mau bekerja sama, kita sedang ikut memperkuat bangsa.</p>
+          </div>
+          <h4 data-template-id="materi-subtitle-3" class="canva-text mt-6 font-bold">Sikap yang perlu dibiasakan</h4>
+          <ul class="mt-3 space-y-3">
+           <li class="flex gap-3"><i data-lucide="heart-handshake" class="w-5 h-5 text-[#2f8f6b] mt-0.5"></i><span data-template-id="materi-point-3a" class="canva-text">Toleransi terhadap perbedaan.</span></li>
+           <li class="flex gap-3"><i data-lucide="heart-handshake" class="w-5 h-5 text-[#2f8f6b] mt-0.5"></i><span data-template-id="materi-point-3b" class="canva-text">Gotong royong dan saling membantu.</span></li>
+           <li class="flex gap-3"><i data-lucide="heart-handshake" class="w-5 h-5 text-[#2f8f6b] mt-0.5"></i><span data-template-id="materi-point-3c" class="canva-text">Musyawarah saat ada perbedaan pendapat.</span></li>
+          </ul>
+          <div class="mt-6 rounded-2xl bg-[#eef4fb] border border-[#cbdced] p-5">
+           <h4 data-template-id="materi-reflection-title-3" class="canva-text font-bold">Coba pikirkan</h4>
+           <p data-template-id="materi-reflection-body-3" class="canva-text mt-2 leading-relaxed">Apa satu kebiasaan baik yang bisa kamu mulai hari ini untuk membuat lingkunganmu lebih rukun?</p>
+          </div>
+          <div class="flex justify-between gap-3 mt-7">
+           <button type="button" data-prev-materi="2" data-template-id="materi-prev-3" class="canva-button inline-flex items-center gap-2 px-5 py-3 rounded-xl font-bold transition focus:outline-none focus:ring-2 focus:ring-[#d5a66f]" style="background:#fff4e8;color:#8b5e34;"><i data-lucide="arrow-left" class="w-4 h-4"></i>Kembali</button> <button type="button" data-next-materi="4" data-template-id="materi-next-3" class="canva-button inline-flex items-center gap-2 px-5 py-3 rounded-xl font-bold transition focus:outline-none focus:ring-2 focus:ring-[#c92a2a]" style="background:#ff3333;color:#ffffff;">Lanjut<i data-lucide="arrow-right" class="w-4 h-4"></i></button>
+          </div>
+         </div>
+         <div class="min-h-[320px]"><img data-template-id="materi-image-3" loading="lazy" class="canva-image w-full h-full object-cover" style="display:block;background:#e8e8e8;">
+         </div>
+        </div>
+       </article>
+       <article id="materi-page-4" data-template-id="materi-page-4" class="canva-card materi-page rounded-[2rem] overflow-hidden border soft-shadow">
+        <div class="grid lg:grid-cols-2">
+         <div class="min-h-[320px] order-2 lg:order-1"><img data-template-id="materi-image-4" loading="lazy" class="canva-image w-full h-full object-cover" style="display:block;background:#e8e8e8;">
+         </div>
+         <div class="p-6 md:p-9 order-1 lg:order-2">
+          <p data-template-id="materi-kicker-4" class="canva-text font-bold uppercase tracking-[0.18em] text-xs">Materi 04</p>
+          <h3 data-template-id="materi-title-4" class="canva-text font-display mt-3">Peran Pelajar dalam Menjaga NKRI</h3>
+          <p data-template-id="materi-intro-4" class="canva-text mt-5 leading-relaxed">Pelajar adalah generasi penerus bangsa. Sikap baik yang dilakukan sejak sekarang akan membentuk Indonesia yang lebih kuat di masa depan.</p>
+          <div class="mt-6 rounded-2xl bg-[#eef4fb] border border-[#cbdced] p-5">
+           <h4 data-template-id="materi-highlight-title-4" class="canva-text font-bold">Mulai dari sekolah</h4>
+           <p data-template-id="materi-highlight-body-4" class="canva-text mt-2 leading-relaxed">Sekolah adalah tempat yang tepat untuk berlatih hidup rukun, disiplin, bertanggung jawab, dan menghargai sesama.</p>
+          </div>
+          <h4 data-template-id="materi-subtitle-4" class="canva-text mt-6 font-bold">Yang bisa kamu lakukan</h4>
+          <ul class="mt-3 space-y-3">
+           <li class="flex gap-3"><i data-lucide="graduation-cap" class="w-5 h-5 text-[#315f9e] mt-0.5"></i><span data-template-id="materi-point-4a" class="canva-text">Belajar dengan sungguh-sungguh.</span></li>
+           <li class="flex gap-3"><i data-lucide="graduation-cap" class="w-5 h-5 text-[#315f9e] mt-0.5"></i><span data-template-id="materi-point-4b" class="canva-text">Berteman tanpa membeda-bedakan.</span></li>
+           <li class="flex gap-3"><i data-lucide="graduation-cap" class="w-5 h-5 text-[#315f9e] mt-0.5"></i><span data-template-id="materi-point-4c" class="canva-text">Menggunakan media sosial dengan bijak.</span></li>
+          </ul>
+          <div class="mt-6 rounded-2xl bg-[#fff7ec] border border-[#f0d8bb] p-5">
+           <h4 data-template-id="materi-reflection-title-4" class="canva-text font-bold">Pesan akhir</h4>
+           <p data-template-id="materi-reflection-body-4" class="canva-text mt-2 leading-relaxed">Menjaga NKRI bukan tugas orang dewasa saja. Kamu juga punya peran penting mulai hari ini.</p>
+          </div>
+          <div class="flex justify-between gap-3 mt-7">
+           <button type="button" data-prev-materi="3" data-template-id="materi-prev-4" class="canva-button inline-flex items-center gap-2 px-5 py-3 rounded-xl font-bold transition focus:outline-none focus:ring-2 focus:ring-[#d5a66f]" style="background:#fff4e8;color:#8b5e34;"><i data-lucide="arrow-left" class="w-4 h-4"></i>Kembali</button> <button type="button" data-go="kuis" data-template-id="materi-finish-button" class="canva-button inline-flex items-center gap-2 px-5 py-3 rounded-xl font-bold transition focus:outline-none focus:ring-2 focus:ring-[#2f8f6b]" style="background:#00cc66;color:#ffffff;">Coba Kuis<i data-lucide="gamepad-2" class="w-4 h-4"></i></button>
+          </div>
+         </div>
+        </div>
+       </article>
+      </div>
+     </div>
+    </section>
+    <section id="kuis" class="view">
+     <div class="max-w-5xl mx-auto px-5 md:px-8 py-14">
+      <div class="text-center">
+       <p data-template-id="quiz-label" class="canva-text font-bold uppercase tracking-[0.2em] text-xs">Uji Pemahamanmu</p>
+       <h2 data-template-id="quiz-title" class="canva-text font-display mt-3">Kuis Keutuhan NKRI</h2>
+      </div>
+      <div data-template-id="quiz-panel" class="canva-panel mt-8 rounded-[2rem] border p-6 md:p-8 soft-shadow">
+       <div class="flex items-center justify-between gap-4">
+        <div id="quizCounter" class="text-sm font-semibold text-slate-500"></div>
+        <div class="px-4 py-2 rounded-full bg-[#fff0d9] text-[#8a5a00] font-bold text-sm"><span data-template-id="quiz-score-label" class="canva-text">Skor:</span> <span id="quizScore">0</span>
+        </div>
+       </div>
+       <div id="quizContent" class="mt-6">
+        <h3 id="quizQuestion" class="text-2xl font-bold text-[#8f1d1d] leading-snug"></h3>
+        <div id="quizOptions" class="grid gap-3 mt-6"></div>
+        <div id="quizFeedback" class="hidden mt-5 rounded-2xl px-4 py-3 text-sm font-semibold"></div><button id="quizNext" data-template-id="quiz-next-button" class="canva-button hidden mt-5 px-5 py-3 rounded-xl font-bold transition focus:outline-none focus:ring-2 focus:ring-[#c92a2a]" style="background:#ff3333;color:#ffffff;">Soal Berikutnya</button>
+       </div>
+      </div>
+     </div>
+    </section>
+    <section id="bool" class="view">
+     <div data-template-id="bool-section" class="canva-section min-h-full">
+      <div class="max-w-5xl mx-auto px-5 md:px-8 py-14">
+       <div class="text-center">
+        <p data-template-id="bool-label" class="canva-text font-bold uppercase tracking-[0.2em] text-xs">Cepat dan Tepat</p>
+        <h2 data-template-id="bool-title" class="canva-text font-display mt-3">Benar atau Salah?</h2>
+       </div>
+       <div data-template-id="bool-panel" class="canva-panel mt-8 rounded-[2rem] border p-6 md:p-8 soft-shadow">
+        <div class="flex items-center justify-between">
+         <div id="boolCounter" class="text-sm font-semibold text-slate-500"></div>
+         <div class="px-4 py-2 rounded-full bg-[#e7f7ef] text-[#1f6f51] font-bold text-sm"><span data-template-id="bool-score-label" class="canva-text">Skor:</span> <span id="boolScore">0</span>
+         </div>
+        </div>
+        <h3 id="boolQuestion" class="mt-7 text-2xl font-bold text-[#225c45] leading-snug"></h3>
+        <div class="grid sm:grid-cols-2 gap-4 mt-7">
+         <button id="trueBtn" data-template-id="true-button" class="canva-button px-5 py-4 rounded-2xl font-bold transition focus:outline-none focus:ring-2 focus:ring-[#2f8f6b]" style="background:#00cc66;color:#ffffff;"><span style="display: block;">Benar</span></button> <button id="falseBtn" data-template-id="false-button" class="canva-button px-5 py-4 rounded-2xl font-bold transition focus:outline-none focus:ring-2 focus:ring-[#c92a2a]" style="background:#ff3333;color:#ffffff;"><span style="display: block;">Salah</span></button>
+        </div>
+        <div id="boolFeedback" class="hidden mt-5 rounded-2xl px-4 py-3 text-sm font-semibold"></div><button id="boolNext" data-template-id="bool-next-button" class="canva-button hidden mt-5 px-5 py-3 rounded-xl font-bold transition focus:outline-none focus:ring-2 focus:ring-[#2f8f6b]" style="background:#00cc66;color:#ffffff;"></button>
+       </div>
+      </div>
+     </div>
+    </section>
+    <section id="match" class="view">
+     <div class="max-w-6xl mx-auto px-5 md:px-8 py-14">
+      <div class="text-center">
+       <p data-template-id="match-label" class="canva-text font-bold uppercase tracking-[0.2em] text-xs"></p>
+       <h2 data-template-id="match-title" class="canva-text font-display mt-3"></h2>
+       <p data-template-id="match-desc" class="canva-text mt-3"></p>
+      </div>
+      <div data-template-id="match-panel" class="canva-panel mt-8 rounded-[2rem] border p-6 md:p-8 soft-shadow">
+       <div class="grid md:grid-cols-2 gap-6">
+        <div>
+         <h3 data-template-id="match-left-title" class="canva-text font-bold mb-4"></h3>
+         <div class="space-y-3">
+          <button class="match-left w-full text-left rounded-2xl border border-[#a5d8ff] bg-[#e0f2fe] p-4 font-semibold transition focus:outline-none focus:ring-2 focus:ring-[#315f9e]" data-pair="1"><span style="display: block;">Toleransi</span></button> <button class="match-left w-full text-left rounded-2xl border border-[#a5d8ff] bg-[#e0f2fe] p-4 font-semibold transition focus:outline-none focus:ring-2 focus:ring-[#315f9e]" data-pair="2"><span style="display: block;">Gotong royong</span></button> <button class="match-left w-full text-left rounded-2xl border border-[#a5d8ff] bg-[#e0f2fe] p-4 font-semibold transition focus:outline-none focus:ring-2 focus:ring-[#315f9e]" data-pair="3"><span style="display: block;">Cinta tanah air</span></button>
+         </div>
+        </div>
+        <div>
+         <h3 data-template-id="match-right-title" class="canva-text font-bold mb-4"></h3>
+         <div class="space-y-3">
+          <button class="match-right w-full text-left rounded-2xl border border-[#fed7aa] bg-[#fef3c7] p-4 font-semibold transition focus:outline-none focus:ring-2 focus:ring-[#315f9e]" data-pair="2"><span style="display: block;">Bekerja bersama demi kepentingan bersama</span></button> <button class="match-right w-full text-left rounded-2xl border border-[#fed7aa] bg-[#fef3c7] p-4 font-semibold transition focus:outline-none focus:ring-2 focus:ring-[#315f9e]" data-pair="3"><span style="display: block;">Bangga dan menjaga nama baik bangsa</span></button> <button class="match-right w-full text-left rounded-2xl border border-[#fed7aa] bg-[#fef3c7] p-4 font-semibold transition focus:outline-none focus:ring-2 focus:ring-[#315f9e]" data-pair="1"><span style="display: block;">Menghargai perbedaan dalam masyarakat</span></button>
+         </div>
+        </div>
+       </div>
+       <div id="matchFeedback" class="mt-6 rounded-2xl px-4 py-3 bg-[#eef4fb] text-[#315f9e] font-semibold">
+        Pilih satu konsep di sebelah kiri untuk memulai.
+       </div>
+      </div>
+     </div>
+    </section>
+   </main>
+   <footer data-template-id="footer-section" class="canva-footer">
+    <div class="max-w-7xl mx-auto px-5 md:px-8 py-6 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+     <p data-template-id="footer-quote" class="canva-text font-semibold"></p>
+     <p data-template-id="footer-note" class="canva-text text-sm"></p>
+    </div>
+   </footer>
+  </div>
+  <script>
+    lucide.createIcons();
+
+    // Fallback untuk gambar materi jika SDK belum aktif saat publish
+    window.addEventListener('DOMContentLoaded', () => {
+      const imageConfig = {
+        'materi-image-1': 'https://images.pexels.com/photos/18619490/pexels-photo-18619490.jpeg?auto=compress&cs=tinysrgb&w=800',
+        'materi-image-2': 'https://images.pexels.com/photos/3814694/pexels-photo-3814694.jpeg?auto=compress&cs=tinysrgb&w=800',
+        'materi-image-3': 'https://images.pexels.com/photos/33698981/pexels-photo-33698981.jpeg?auto=compress&cs=tinysrgb&w=800',
+        'materi-image-4': 'https://images.pexels.com/photos/35865718/pexels-photo-35865718.jpeg?auto=compress&cs=tinysrgb&w=800',
+        'hero-image': 'https://images.pexels.com/photos/27788594/pexels-photo-27788594.jpeg?auto=compress&cs=tinysrgb&w=1280'
+      };
+      
+      Object.entries(imageConfig).forEach(([id, url]) => {
+        const img = document.querySelector(`[data-template-id="${id}"]`);
+        if (img && !img.src) {
+          img.src = url;
+        }
+      });
+    });
+
+    const views = document.querySelectorAll('.view');
+    const navButtons = document.querySelectorAll('.nav-btn');
+
+    function showView(id){
+      views.forEach(v => v.classList.toggle('active', v.id === id));
+      navButtons.forEach(btn => btn.classList.toggle('active', btn.dataset.view === id));
+      window.scrollTo({top:0, behavior:'smooth'});
+    }
+
+    navButtons.forEach(btn => btn.addEventListener('click', () => showView(btn.dataset.view)));
+    document.querySelectorAll('[data-go]').forEach(btn => btn.addEventListener('click', () => showView(btn.dataset.go)));
+
+    const materiPages = document.querySelectorAll('.materi-page');
+    const materiTabs = document.querySelectorAll('.materi-tab');
+
+    function showMateri(num){
+      materiPages.forEach(page => page.classList.toggle('active', page.id === `materi-page-${num}`));
+      materiTabs.forEach(tab => tab.classList.toggle('active', tab.dataset.materi === String(num)));
+      window.scrollTo({top:0, behavior:'smooth'});
+    }
+
+    materiTabs.forEach(tab => tab.addEventListener('click', () => showMateri(tab.dataset.materi)));
+    document.querySelectorAll('[data-next-materi]').forEach(btn => btn.addEventListener('click', () => showMateri(btn.dataset.nextMateri)));
+    document.querySelectorAll('[data-prev-materi]').forEach(btn => btn.addEventListener('click', () => showMateri(btn.dataset.prevMateri)));
+
+    const quizData = [
+      {question:"Apa makna menjaga keutuhan NKRI?", options:["Mengutamakan kepentingan daerah sendiri","Menjaga persatuan wilayah dan bangsa Indonesia","Menolak semua perbedaan","Membatasi kerja sama antardaerah","Mengeluh tentang pemerintah"], answer:"Menjaga persatuan wilayah dan bangsa Indonesia"},
+      {question:"Sikap yang dapat mengancam keutuhan NKRI adalah...", options:["Menyebarkan ujaran kebencian","Menghargai perbedaan","Gotong royong","Musyawarah","Kerja sama antar pulau"], answer:"Menyebarkan ujaran kebencian"},
+      {question:"Sebagai pelajar, contoh menjaga keutuhan NKRI ialah...", options:["Memilih teman berdasarkan suku","Mengejek budaya daerah lain","Mengikuti upacara dengan tertib","Menolak kerja kelompok","Membuat konflik di sekolah"], answer:"Mengikuti upacara dengan tertib"},
+      {question:"Prinsip Bhinneka Tunggal Ika mengajarkan...", options:["Semua orang harus sama persis","Perbedaan adalah kelemahan","Hanya satu agama yang benar","Berbeda-beda tetapi tetap satu jua","Tidak perlu persatuan"], answer:"Berbeda-beda tetapi tetap satu jua"},
+      {question:"Hoaks dan disinformasi dapat merusak NKRI karena...", options:["Menimbulkan kepanikan dan salah paham antar komunitas","Membuat orang berpikir lebih kritis","Memperkuat persatuan","Tidak ada dampak sama sekali","Hanya dilihat oleh sedikit orang"], answer:"Menimbulkan kepanikan dan salah paham antar komunitas"},
+      {question:"Contoh nyata persatuan di sekolahmu adalah...", options:["Hanya satu kelompok yang mendominasi sekolah","Tidak ada interaksi antar siswa berbeda suku","Terjadi permusuhan setiap hari","Guru melarang siswa berteman","Siswa dari berbagai latar belakang belajar dan bermain bersama dengan rukun"], answer:"Siswa dari berbagai latar belakang belajar dan bermain bersama dengan rukun"},
+      {question:"Keutuhan NKRI mencakup tiga aspek utama, yaitu...", options:["Agama, suku, bahasa","Pendidikan, kesehatan, keamanan","Wilayah, rakyat, pemerintahan","Transportasi, komunikasi, perdagangan","Politik, ekonomi, budaya"], answer:"Wilayah, rakyat, pemerintahan"},
+      {question:"Ancaman intoleransi dapat muncul melalui...", options:["Sikap saling menghormati","Diskriminasi berdasarkan suku, agama, atau budaya","Program gotong royong","Upacara bendera","Dialog antar komunitas"], answer:"Diskriminasi berdasarkan suku, agama, atau budaya"},
+      {question:"Gotong royong adalah bentuk...", options:["Penolakan terhadap orang lain","Egoisme kelompok","Kerja sama tanpa membeda-bedakan untuk kepentingan bersama","Kenakalan remaja","Kompetisi pribadi"], answer:"Kerja sama tanpa membeda-bedakan untuk kepentingan bersama"},
+      {question:"Media sosial dapat menjadi ancaman NKRI jika digunakan untuk...", options:["Belajar bersama teman","Menyebarkan hoaks dan ujaran kebencian","Berbagi cerita positif","Mendiskusikan pelajaran","Berbagi prestasi"], answer:"Menyebarkan hoaks dan ujaran kebencian"},
+      {question:"Musyawarah untuk mencapai mufakat berarti...", options:["Memaksakan kehendak mayoritas tanpa diskusi","Mendengarkan berbagai pendapat dan mencapai kesepakatan bersama","Satu orang membuat keputusan untuk semua","Mengabaikan pendapat orang lain","Tidak perlu bermusyawarah"], answer:"Mendengarkan berbagai pendapat dan mencapai kesepakatan bersama"},
+      {question:"Peran pelajar dalam menjaga NKRI dimulai dari...", options:["Menunggu orang dewasa berbuat","Hanya berpikir tanpa bertindak","Hal-hal sederhana yang dilakukan secara konsisten","Tindakan besar dan dramatis saja","Tidak perlu melakukan apa-apa"], answer:"Hal-hal sederhana yang dilakukan secara konsisten"},
+      {question:"Fanatisme sempit dapat merusak persatuan karena...", options:["Membuat orang lebih toleran","Meningkatkan kerja sama","Mengutamakan kepentingan kelompok sendiri daripada bangsa secara keseluruhan","Memperkuat identitas nasional","Tidak ada dampak negatif"], answer:"Mengutamakan kepentingan kelompok sendiri daripada bangsa secara keseluruhan"},
+      {question:"Toleransi dalam konteks NKRI berarti...", options:["Tidak ada pendirian sama sekali","Membiarkan segala sesuatu tanpa batas","Menolak semua perbedaan","Menghargai perbedaan meskipun tetap mempertahankan keyakinan pribadi","Mengorbankan identitas diri sendiri"], answer:"Menghargai perbedaan meskipun tetap mempertahankan keyakinan pribadi"},
+      {question:"Komitmen pelajar dalam disiplin belajar adalah wujud dari...", options:["Paksaan orang tua","Cinta tanah air dan menjaga persatuan","Tidak ada tujuan khusus","Kemalasan","Takut pada guru"], answer:"Cinta tanah air dan menjaga persatuan"},
+      {question:"Kerukunan antar teman di kelas mencerminkan...", options:["Konflik yang terus menerus","Praktik persatuan dalam skala kecil yang mendukung NKRI","Pembedaan yang tegas","Ketakutan satu sama lain","Tidak ada kepedulian"], answer:"Praktik persatuan dalam skala kecil yang mendukung NKRI"},
+      {question:"Ujaran kebencian di media sosial dapat mengakibatkan...", options:["Orang menjadi lebih bijak","Memperkuat hubungan antar kelompok","Peningkatan persatuan","Perpecahan antar komunitas dan melemahkan NKRI","Tidak ada dampak apa-apa"], answer:"Perpecahan antar komunitas dan melemahkan NKRI"},
+      {question:"Pancasila sila pertama dan ketiga secara khusus berkaitan dengan...", options:["Hiburan dan rekreasi","Ketuhanan dan persatuan Indonesia","Transportasi dan komunikasi","Olahraga dan seni","Ekonomi dan pendidikan"], answer:"Ketuhanan dan persatuan Indonesia"},
+      {question:"Integritas dan karakter baik pelajar berkontribusi pada NKRI dengan...", options:["Tidak relevan dengan negara","Menjadi fondasi kekuatan bangsa di masa depan","Membuat orang tertawa","Hanya bermanfaat untuk diri sendiri","Tidak ada kontribusi sama sekali"], answer:"Menjadi fondasi kekuatan bangsa di masa depan"},
+      {question:"Kesimpulan utama tentang menjaga keutuhan NKRI adalah...", options:["Hanya saat ada krisis saja","Setiap warga termasuk pelajar harus konsisten menerapkan sikap dan tindakan positif dalam kehidupan sehari-hari","Mustahil untuk dilakukan","Hanya tanggung jawab pemerintah","Tidak perlu dilakukan"], answer:"Setiap warga termasuk pelajar harus konsisten menerapkan sikap dan tindakan positif dalam kehidupan sehari-hari"}
+    ];
+
+    function shuffle(arr){
+      const copy=[...arr];
+      for(let i=copy.length-1;i>0;i--){
+        const j=Math.floor(Math.random()*(i+1));
+        [copy[i],copy[j]]=[copy[j],copy[i]];
+      }
+      return copy;
+    }
+
+    let quizIndex=0, quizScore=0;
+    const quizQuestion=document.getElementById('quizQuestion');
+    const quizOptions=document.getElementById('quizOptions');
+    const quizFeedback=document.getElementById('quizFeedback');
+    const quizNext=document.getElementById('quizNext');
+    const quizScoreEl=document.getElementById('quizScore');
+    const quizCounter=document.getElementById('quizCounter');
+
+    function renderQuiz(){
+      const item=quizData[quizIndex];
+      quizCounter.textContent=`Soal ${quizIndex+1} dari ${quizData.length}`;
+      quizQuestion.textContent=(quizIndex+1)+'. '+item.question;
+      quizOptions.innerHTML='';
+      quizFeedback.className='hidden mt-5 rounded-2xl px-4 py-3 text-sm font-semibold';
+      quizNext.classList.add('hidden');
+      quizNext.textContent='Soal Berikutnya';
+      quizNext.onclick=null;
+
+      shuffle(item.options).forEach((option)=>{
+        const btn=document.createElement('button');
+        btn.className='choice-btn text-left rounded-2xl border border-slate-200 bg-slate-50 px-4 py-4 font-medium hover:border-[#c92a2a] hover:bg-[#fff8f4] transition focus:outline-none focus:ring-2 focus:ring-[#c92a2a]';
+        btn.textContent=option;
+        btn.addEventListener('click',()=>{
+          [...quizOptions.children].forEach(b=>b.disabled=true);
+          if(option===item.answer){
+            btn.classList.add('selected');
+            quizScore+=5;
+            quizScoreEl.textContent=quizScore;
+            quizFeedback.textContent='Hebat! Jawabanmu benar.';
+            quizFeedback.className='mt-5 rounded-2xl px-4 py-3 text-sm font-semibold bg-[#e7f7ef] text-[#1f6f51]';
+          }else{
+            btn.classList.add('wrong');
+            [...quizOptions.children].forEach(b=>{
+              if(b.textContent===item.answer) b.classList.add('selected');
+            });
+            quizFeedback.textContent='Belum tepat. Yuk perhatikan lagi konsep persatuan dan keutuhan NKRI.';
+            quizFeedback.className='mt-5 rounded-2xl px-4 py-3 text-sm font-semibold bg-[#fff0f0] text-[#a23131]';
+          }
+          quizNext.classList.remove('hidden');
+        });
+        quizOptions.appendChild(btn);
+      });
+    }
+
+    quizNext.addEventListener('click',()=>{
+      if(quizIndex < quizData.length-1){
+        quizIndex++;
+        renderQuiz();
+      }else{
+        showQuizResult();
+      }
+    });
+
+    function showQuizResult(){
+      quizCounter.textContent='Hasil akhir';
+      quizQuestion.textContent='Kuis Selesai!';
+      quizOptions.innerHTML='';
+      const percentage=quizScore;
+      const resultDiv=document.createElement('div');
+      resultDiv.className='mt-6 text-center';
+      resultDiv.innerHTML='<div class="text-5xl font-bold text-[#c92a2a] mb-2">'+quizScore+'</div><div class="text-lg font-semibold text-slate-700 mb-4">dari 100 poin</div><div class="text-base text-slate-600">('+percentage+'%)</div>';
+      quizOptions.appendChild(resultDiv);
+      let resultText='';
+      if(percentage>=80){
+        resultText='Luar biasa! Pemahamanmu tentang keutuhan NKRI sudah sangat baik!';
+      }else if(percentage>=60){
+        resultText='Bagus! Pemahamanmu sudah cukup baik. Tetap perkaya wawasanmu!';
+      }else{
+        resultText='Tetap semangat! Ulangi materi dan coba lagi untuk hasil yang lebih baik.';
+      }
+      quizFeedback.textContent=resultText;
+      quizFeedback.className='mt-6 rounded-2xl px-4 py-3 text-sm font-semibold bg-[#fff0d9] text-[#8a5a00]';
+      quizNext.textContent='Ulangi Kuis';
+      quizNext.classList.remove('hidden');
+      quizNext.onclick=()=>{
+        quizIndex=0;
+        quizScore=0;
+        quizScoreEl.textContent='0';
+        renderQuiz();
+      };
+    }
+    renderQuiz();
+
+    const boolData=[
+      {q:"Menghargai perbedaan suku dan budaya merupakan salah satu cara menjaga keutuhan NKRI.",a:true},
+      {q:"Menyebarkan hoaks tidak berpengaruh terhadap persatuan bangsa.",a:false},
+      {q:"Gotong royong dapat memperkuat rasa persatuan dalam masyarakat.",a:true},
+      {q:"Bersikap intoleran bisa mengganggu persatuan masyarakat.",a:true},
+      {q:"Pelajar tidak punya peran apa pun dalam menjaga keutuhan NKRI.",a:false}
+    ];
+    let boolIndex=0, boolScore=0;
+    const boolQuestion=document.getElementById('boolQuestion');
+    const boolFeedback=document.getElementById('boolFeedback');
+    const boolNext=document.getElementById('boolNext');
+    const boolScoreEl=document.getElementById('boolScore');
+    const boolCounter=document.getElementById('boolCounter');
+    const trueBtn=document.getElementById('trueBtn');
+    const falseBtn=document.getElementById('falseBtn');
+
+    function renderBool(){
+      boolCounter.textContent=`Pernyataan ${boolIndex+1} dari ${boolData.length}`;
+      boolQuestion.textContent=boolData[boolIndex].q;
+      boolFeedback.className='hidden mt-5 rounded-2xl px-4 py-3 text-sm font-semibold';
+      boolNext.classList.add('hidden');
+      trueBtn.disabled=false; falseBtn.disabled=false;
+      trueBtn.classList.remove('hidden'); falseBtn.classList.remove('hidden');
+      boolNext.textContent='Lanjut';
+    }
+
+    function answerBool(val){
+      trueBtn.disabled=true; falseBtn.disabled=true;
+      if(val===boolData[boolIndex].a){
+        boolScore+=20;
+        boolScoreEl.textContent=boolScore;
+        boolFeedback.textContent='Tepat sekali!';
+        boolFeedback.className='mt-5 rounded-2xl px-4 py-3 text-sm font-semibold bg-[#e7f7ef] text-[#1f6f51]';
+      }else{
+        boolFeedback.textContent='Masih kurang tepat. Coba pahami kembali pernyataannya.';
+        boolFeedback.className='mt-5 rounded-2xl px-4 py-3 text-sm font-semibold bg-[#fff0f0] text-[#a23131]';
+      }
+      boolNext.classList.remove('hidden');
+    }
+
+    trueBtn.addEventListener('click',()=>answerBool(true));
+    falseBtn.addEventListener('click',()=>answerBool(false));
+    boolNext.addEventListener('click',()=>{
+      if(boolIndex < boolData.length-1){
+        boolIndex++;
+        renderBool();
+      }else{
+        boolCounter.textContent='Hasil akhir';
+        boolQuestion.textContent='Permainan selesai! Skormu '+boolScore+' dari 100.';
+        trueBtn.classList.add('hidden');
+        falseBtn.classList.add('hidden');
+        boolFeedback.textContent=boolScore>=60?'Mantap! Kamu sudah bisa membedakan sikap yang mendukung persatuan.':'Ayo belajar lagi dan coba ulangi!';
+        boolFeedback.className='mt-5 rounded-2xl px-4 py-3 text-sm font-semibold bg-[#e7f7ef] text-[#1f6f51]';
+        boolNext.classList.add('hidden');
+      }
+    });
+    renderBool();
+
+    let selectedLeft=null, matchedCount=0;
+    const leftItems=document.querySelectorAll('.match-left');
+    const rightItems=document.querySelectorAll('.match-right');
+    const matchFeedback=document.getElementById('matchFeedback');
+
+    leftItems.forEach(btn=>{
+      btn.addEventListener('click',()=>{
+        if(btn.classList.contains('match-correct')) return;
+        leftItems.forEach(b=>b.classList.remove('match-selected'));
+        selectedLeft=btn;
+        btn.classList.add('match-selected');
+        matchFeedback.textContent='Sekarang pilih pasangan makna yang tepat di sebelah kanan.';
+      });
+    });
+
+    rightItems.forEach(btn=>{
+      btn.addEventListener('click',()=>{
+        if(!selectedLeft || btn.classList.contains('match-correct')) return;
+        if(selectedLeft.dataset.pair===btn.dataset.pair){
+          selectedLeft.classList.remove('match-selected');
+          selectedLeft.classList.add('match-correct');
+          btn.classList.add('match-correct');
+          selectedLeft.disabled=true;
+          btn.disabled=true;
+          matchedCount++;
+          selectedLeft=null;
+          matchFeedback.textContent=matchedCount===3?'Luar biasa! Semua pasangan berhasil kamu cocokkan.':'Benar! Lanjutkan pasangan berikutnya.';
+        }else{
+          selectedLeft.classList.remove('match-selected');
+          selectedLeft=null;
+          matchFeedback.textContent='Belum cocok. Coba lagi dengan pasangan lain.';
+        }
+      });
+    });
+  </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a0a1cc12beedfd3b',t:'MTc4MTE5MzI5NQ=='};var a=document.createElement('script');a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
